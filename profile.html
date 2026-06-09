@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Radeem App</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-color-darker: #2980b9;
+            --secondary-color: #f39c12;
+            --background-color: #f8f9fa;
+            --card-bg-color: #ffffff;
+            --text-color: #333;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --shadow-card: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding-bottom: 80px; /* Space for bottom navigation */
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            padding: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .profile-container {
+            background: var(--card-bg-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-medium);
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .profile-header {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        .profile-avatar img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-color);
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+        .profile-header h2 {
+            margin: 0 0 5px 0;
+            font-size: 1.8em;
+            color: var(--primary-color);
+        }
+        .profile-header p {
+            margin: 0;
+            font-size: 1em;
+            color: var(--text-light);
+        }
+        .profile-details {
+            flex: 2;
+            min-width: 350px;
+        }
+        .profile-details h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .detail-item {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+        }
+        .detail-item svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary-color);
+        }
+        .detail-item span:first-child {
+            font-weight: 600;
+            color: var(--text-color);
+            flex-basis: 150px;
+        }
+        .detail-item span:last-child {
+            color: var(--text-light);
+            flex-grow: 1;
+        }
+        .detail-item input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            flex-grow: 1;
+        }
+        #save-profile-btn {
+            padding: 10px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+        #save-profile-btn:hover:not(:disabled) {
+            background-color: #e68a00;
+            transform: translateY(-2px);
+        }
+        #save-profile-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Redeem History Section */
+        .redeem-history-section {
+            background: var(--card-bg-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            padding: 25px;
+            margin-top: 30px;
+        }
+        .redeem-history-section h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 1.4em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .history-item {
+            background: var(--background-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .history-detail {
+            font-weight: 500;
+        }
+        .history-amount {
+            color: var(--secondary-color);
+            margin-right: 15px;
+            font-size: 1.1em;
+        }
+        .history-status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-pending { background-color: rgba(243, 156, 18, 0.2); color: var(--secondary-color); }
+        .status-approved { background-color: rgba(40, 167, 69, 0.2); color: #28a745; }
+        .status-rejected { background-color: rgba(220, 53, 69, 0.2); color: #dc3545; }
+        .history-meta {
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+        .no-history, .error-message {
+            text-align: center;
+            color: var(--text-light);
+            padding: 20px;
+        }
+        .error-message {
+            color: #dc3545;
+        }
+        
+        /* Notification Area */
+        #notification-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .notification {
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            box-shadow: var(--shadow-medium);
+            opacity: 0;
+            animation: fadeInOut 5s forwards;
+            width: 100%;
+            text-align: center;
+        }
+        .notification.notification-success {
+            background-color: #28a745; /* Green */
+        }
+        .notification.notification-error {
+            background-color: #dc3545; /* Red */
+        }
+        .notification.notification-info {
+            background-color: #17a2b8; /* Blue */
+        }
+
+        /* Spinner */
+        .spinner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 16px; /* Match card radius */
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--card-bg-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 0.75em;
+            flex: 1;
+            text-align: center;
+            transition: color 0.3s ease;
+            padding: 5px 0;
+        }
+
+        .bottom-nav a:hover {
+            color: var(--primary-color);
+        }
+
+        .bottom-nav a.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .bottom-nav a svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* Keyframes for animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translate(-50%, -20px); }
+            10%, 90% { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .profile-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .profile-details {
+                width: 100%;
+            }
+            .detail-item span:first-child {
+                flex-basis: auto;
+                min-width: 100px;
+            }
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body id="profile-page">
+
+    <div class="main-content">
+        <div id="notification-container"></div>
+
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <img id="user-avatar" src="https://images.unsplash.com/photo-1535713875002-d922398794a5?w=800&q=80" alt="User Avatar">
+                </div>
+                <h2 id="user-profile-name">User Name</h2>
+                <p id="user-profile-email">user@example.com</p>
+            </div>
+            <div class="profile-details">
+                <h3>My Details</h3>
+                <div class="detail-item">
+                    <span>Username:</span>
+                    <input type="text" id="profile-username-input" value="User Name">
+                    <button id="save-profile-btn">Save</button>
+                </div>
+                <div class="detail-item">
+                    <span>Email:</span>
+                    <span id="user-profile-email-display">user@example.com</span>
+                </div>
+                 <div class="detail-item">
+                    <span>Join Date:</span>
+                    <span id="user-profile-join-date">...</span>
+                </div>
+                <div class="detail-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.79 7.22 12 15.79l-6.79-8.57a1.5 1.5 0 0 1 .5-2.05a1.5 1.5 0 0 1 1.63-.07L12 13.56l5.78-7.4a1.5 1.5 0 0 1 1.63.07 1.5 1.5 0 0 1 .5 2.05z"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+                    <span>Coins:</span>
+                    <span id="coin-balance">0</span>
+                </div>
+                <div class="detail-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"/><path d="M16 12h-8"/></svg>
+                    <span>Diamonds:</span>
+                    <span id="diamond-balance">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="redeem-history-section">
+            <h3>Redeem History</h3>
+            <div id="redeem-history-list">
+                <!-- History items will be loaded here -->
+                <p class="no-history">Loading history...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Home</span></a>
+        <a href="#earn-section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.79 7.22 12 15.79l-6.79-8.57a1.5 1.5 0 0 1 .5-2.05a1.5 1.5 0 0 1 1.63-.07L12 13.56l5.78-7.4a1.5 1.5 0 0 1 1.63.07 1.5 1.5 0 0 1 .5 2.05z"></path><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path></svg><span>Earn</span></a>
+        <a href="#mystery-box-section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M16 12h-8"/></svg><span>Box</span></a>
+        <a href="redeem.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="12" x2="10" y2="12"/><line x1="16" y1="16" x2="10" y2="16"/></svg><span>Redeem</span></a>
+        <a href="profile.html" class="active"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="10" r="4"></circle></svg><span>Profile</span></a>
+    </nav>
+
+    <!-- Favicon -->
+    <script>
+        function generateFaviconDataURI(text = "RA", bgColor = "#3498db", textColor = "#ffffff") {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="48" fill="${bgColor}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="60" font-weight="bold" fill="${textColor}">${text}</text></svg>`;
+            return `data:image/svg+xml;base64,${btoa(svg)}`;
+        }
+        const faviconDataUri = generateFaviconDataURI("RA", "#3498db", "#ffffff");
+        const link = document.querySelector('link[rel~="icon"]');
+        if (!link) {
+            const faviconLink = document.createElement('link');
+            faviconLink.rel = 'icon';
+            faviconLink.type = 'image/svg+xml';
+            faviconLink.href = faviconDataUri;
+            document.head.appendChild(faviconLink);
+        } else {
+            link.href = faviconDataUri;
+        }
+    </script>
+
+    <!-- Firebase SDK -->
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+    <!-- App Scripts -->
+    <script type="module" src="firebase.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="database.js"></script>
+    <script type="module" src="app.js"></script>
+
+    <script type="module">
+        // Page-specific setup for profile
+        document.addEventListener('DOMContentLoaded', async () => {
+            // app.js will handle the main initialization, including auth check and calling page-specific functions.
+            // If app.js detects body ID 'profile-page', it will call initProfilePage().
+        });
+    </script>
+</body>
+</html>
